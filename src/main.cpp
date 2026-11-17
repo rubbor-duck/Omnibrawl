@@ -10,6 +10,14 @@
 #include "pins.hpp"
 #include "motor_controller.hpp"
 
+
+/*
+TODO: Add a health system to the webserver, and a way to check for a "crash" to then deduct health from the robot
+Use the IMU to check for a huge change in the accelleration of the robot, taking that magnitude change to calculate a health deduction
+Have the robot stop responding to control commands when the robot "dies"
+Implement a button to reset the robot's health
+*/
+
 TaskHandle_t WebServerHandle = NULL;
 TaskHandle_t imuSensorHandle = NULL;
 TaskHandle_t motorCalcHandle = NULL;
