@@ -5,14 +5,14 @@ namespace Pins {
     void initializePins();
     
     // Motor 0
-    constexpr int MOTOR0_EN = 32;
+    constexpr int MOTOR0_EN = 25;
     constexpr int MOTOR0_STEP = 33;
-    constexpr int MOTOR0_DIR = 25;
+    constexpr int MOTOR0_DIR = 32;
 
     // Motor 1
-    constexpr int MOTOR1_EN = 26;
+    constexpr int MOTOR1_EN = 14;
     constexpr int MOTOR1_STEP = 27;
-    constexpr int MOTOR1_DIR = 14;
+    constexpr int MOTOR1_DIR = 26;
 
     // Motor 2
     constexpr int MOTOR2_EN = 23;
