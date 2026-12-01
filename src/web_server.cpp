@@ -29,12 +29,41 @@ volatile int joystickZ = 0;
 volatile bool headingValid = false;
 volatile unsigned long lastJoystickUpdate = 0;
 
+portMUX_TYPE healthMutex = portMUX_INITIALIZER_UNLOCKED;
+int robotHealth = 100;
+
 } // namespace
 
 namespace WebServer {
 
+int getHealth() {
+  portENTER_CRITICAL(&healthMutex);
+  const int health = robotHealth;
+  portEXIT_CRITICAL(&healthMutex);
+
+  return health;
+}
+
+void setHealth(int newHealth) {
+  const int limitedHealth = constrain(newHealth, 0, 100);
+  portENTER_CRITICAL(&healthMutex);
+  robotHealth = limitedHealth;
+  portEXIT_CRITICAL(&healthMutex);
+}
+
+void applyDamage(int damage) {
+  if (damage <= 0){
+    return;
+  }
+
+  portENTER_CRITICAL(&healthMutex);
+  robotHealth -= min(damage, robotHealth);
+  portEXIT_CRITICAL(&healthMutex);
+
+}
+
 void begin() {
-      Serial.begin(115200);
+  Serial.begin(115200);
 
   WiFi.mode(WIFI_AP);
   WiFi.softAP(AP_SSID, AP_PASSWORD);
@@ -108,6 +137,21 @@ void begin() {
     Serial.println(request->url());
     request->send(404, "text/plain", "Not found");
   });
+
+  // Gets health value from robot and displays it on website
+  server.on("/health", HTTP_GET, [](AsyncWebServerRequest *request) {
+  AsyncWebServerResponse *response =
+      request->beginResponse(200, "text/plain", String(getHealth()));
+
+  response->addHeader("Cache-Control", "no-store");
+  request->send(response);
+});
+
+server.on("/health/reset", HTTP_POST,
+          [](AsyncWebServerRequest *request) {
+  setHealth(100);
+  request->send(204, "text/plain", "");
+});
 
   server.begin();
   lastJoystickUpdate = millis();

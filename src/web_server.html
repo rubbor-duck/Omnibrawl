@@ -15,13 +15,14 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
+      justify-content: flex-start;
       gap: 1.25rem;
-      overflow: hidden;
+      overflow-y: auto;
       background: #111827;
       color: #f9fafb;
       font-family: Arial, sans-serif;
       text-align: center;
+      padding: 1.5rem 0;
     }
 
     h1,
@@ -99,16 +100,40 @@
       font-size: 0.9rem;
     }
 
+    #secondary-controls {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      max-width: 95vw;
+    }
+
+    #secondary-controls button {
+      min-height: 48px;
+    }
+
+    #compass-toggle {
+      padding: 0.75rem 1.25rem;
+      border: 0;
+      border-radius: 0.75rem;
+      background: #334155;
+      color: #f9fafb;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    #compass-toggle[aria-expanded="true"] {
+      background: #a78bfa;
+      color: #2e1065;
+    }
+
     #compass-panel {
-      position: fixed;
-      top: 0.75rem;
-      left: 0.75rem;
       width: 9rem;
       padding: 0.6rem;
       border-radius: 0.9rem;
       background: rgb(15 23 42 / 90%);
       box-shadow: 0 5px 18px rgb(0 0 0 / 35%);
-      z-index: 2;
     }
 
     #compass {
@@ -212,10 +237,63 @@
       line-height: 1.2;
     }
 
+    #health-panel {
+      width: min(80vw, 360px);
+    }
+
+    #health-panel label {
+      display: block;
+      margin-bottom: 0.4rem;
+      font-weight: bold;
+    }
+
     #health-bar {
-      position: absolute;
-      aspect-ratio: 1;
-      border: 2px solid #ed0303;
+      display: block;
+      width: 100%;
+      height: 1.5rem;
+      appearance: none;
+      -webkit-appearance: none;
+      border: 2px solid #ef4444;
+      border-radius: 0.75rem;
+      overflow: hidden;
+      background: #450a0a;
+    }
+
+    /* Chrome, Edge, and Safari */
+    #health-bar::-webkit-progress-bar {
+      background: #450a0a;
+    }
+
+    #health-bar::-webkit-progress-value {
+      background: #ef4444
+    }
+
+    /* Firefox */
+    #health-bar::-moz-progress-bar {
+      background: #ef4444;
+    }
+
+    #heatlh-status {
+      min-height: 1.2rem;
+      margin-top: 0.35rem;
+      color: #fbbf24;
+      font-size: 0.85rem;
+    }
+
+    #reset-health-button {
+      padding: 0.75rem 1.25rem;
+      border: 0;
+      border-radius: 0.75rem;
+      background: #ef4444;
+      color: white;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    #reset-health-button:disabled {
+      opacity: 0.6;
+      cursor: wait;
     }
 
     [hidden] {
@@ -239,7 +317,32 @@
   </style>
 </head>
 <body>
-  <aside id="compass-panel" aria-label="Magnetic compass">
+  <h1>Omnibrawl Controller</h1>
+  <div id="health-panel">
+    <label for="health-bar">
+      Health: <span id="health-value">--</span> / 100
+    </label>
+    <progress id="health-bar" max="100"></progress>
+    <p id="health-status" role="status"></p>
+  </div>
+  <div id="joystick" aria-label="Robot movement joystick">
+    <div id="knob"></div>
+  </div>
+  <p id="values">X: 0&nbsp;&nbsp;Y: 0&nbsp;&nbsp;Z: 0&deg;</p>
+  <button id="tilt-button" type="button">Enable Tilt Control</button>
+  <p id="sensor-status" role="status"></p>
+  <p class="hint">Drag with a mouse or one finger, or enable phone tilt control.</p>
+  <div id="secondary-controls">
+  <button id="reset-health-button" type="button">
+    Reset Health
+  </button>
+
+  <button id="compass-toggle" type="button"
+          aria-controls="compass-panel"
+          aria-expanded="false">
+    Show Compass
+  </button>
+  <aside id="compass-panel" aria-label="Magnetic compass" hidden>
     <div id="compass">
       <div id="north-needle"></div>
       <div id="forward-marker" title="Phone forward">&#9650;</div>
@@ -250,14 +353,8 @@
     <button id="calibrate-north" type="button" hidden>Calibrate North</button>
     <p id="calibration-hint" hidden>Drag the blue needle toward magnetic north, then calibrate.</p>
   </aside>
-  <h1>Omnibrawl Controller</h1>
-  <div id="joystick" aria-label="Robot movement joystick">
-    <div id="knob"></div>
-  </div>
-  <p id="values">X: 0&nbsp;&nbsp;Y: 0&nbsp;&nbsp;Z: 0&deg;</p>
-  <button id="tilt-button" type="button">Enable Tilt Control</button>
-  <p id="sensor-status" role="status"></p>
-  <p class="hint">Drag with a mouse or one finger, or enable phone tilt control.</p>
+
+</div>
 
   <script>
     const joystick = document.getElementById("joystick");
@@ -675,12 +772,107 @@
       }
     });
 
+    const compassPanel = document.getElementById("compass-panel");
+    const compassToggle = document.getElementById("compass-toggle");
+
+    compassToggle.addEventListener("click", () => {
+      const showCompass = compassPanel.hidden;
+
+      compassPanel.hidden = !showCompass;
+      compassToggle.textContent =
+        showCompass ? "Hide Compass" : "Show Compass";
+
+      compassToggle.setAttribute("aria-expanded", String(showCompass));
+    });
+
     // Continue sending while held still so the ESP32 knows the controller is alive.
     setInterval(() => {
       if (activePointerId !== null || tiltEnabled) {
         sendCommand(true);
       }
     }, HEARTBEAT_INTERVAL_MS);
+
+  const healthBar = document.getElementById("health-bar");
+  const healthValue = document.getElementById("health-value");
+  const healthStatus = document.getElementById("health-status");
+  const resetHealthButton =
+    document.getElementById("reset-health-button");
+
+  let resettingHealth = false;
+  let healthRevision = 0;
+
+  function renderHealth(health) {
+    healthBar.value = health;
+    healthValue.textContent = health;
+  }
+
+  async function refreshHealth() {
+    const revision = healthRevision;
+
+    try {
+      if (resettingHealth) {
+        return;
+      }
+
+      const response = await fetch("/health", {
+        cache: "no-store"
+      });
+
+      if (!response.ok) {
+        throw new Error("Health request failed");
+      }
+
+      const text = (await response.text()).trim();
+      const health = Number(text);
+
+      if (text === "" || !Number.isInteger(health) ||
+          health < 0 || health > 100) {
+        throw new Error("Invalid health value");
+      }
+
+      // Ignore a reading requested before a reset started.
+      if (revision !== healthRevision) {
+        return;
+      }
+
+      renderHealth(health);
+      healthStatus.textContent = "";
+    } catch (error) {
+      if (revision === healthRevision) {
+        healthStatus.textContent = "Health unavailable; retrying...";
+      }
+    } finally {
+      // Wait until this request finishes before scheduling another.
+      setTimeout(refreshHealth, 500);
+    }
+  }
+
+  resetHealthButton.addEventListener("click", async () => {
+    resettingHealth = true;
+    healthRevision++;
+    resetHealthButton.disabled = true;
+    healthStatus.textContent = "Resetting health...";
+
+    try {
+      const response = await fetch("/health/reset", {
+        method: "POST"
+      });
+
+      if (!response.ok) {
+        throw new Error("Reset failed");
+      }
+
+      renderHealth(100);
+      healthStatus.textContent = "";
+    } catch (error) {
+      healthStatus.textContent = "Could not confirm reset. Check connection.";
+    } finally {
+      resettingHealth = false;
+      resetHealthButton.disabled = false;
+    }
+  });
+
+  refreshHealth();
   </script>
 </body>
 </html>
