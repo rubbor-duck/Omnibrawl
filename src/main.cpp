@@ -11,12 +11,8 @@
 #include "motor_controller.hpp"
 
 
-/*
-TODO: Add a health system to the webserver, and a way to check for a "crash" to then deduct health from the robot
-Use the IMU to check for a huge change in the accelleration of the robot, taking that magnitude change to calculate a health deduction
-Have the robot stop responding to control commands when the robot "dies"
-Implement a button to reset the robot's health
-*/
+// TODO: Use the IMU to check for a huge change in the accelleration of the robot, taking that magnitude change to calculate a health deduction
+
 
 TaskHandle_t WebServerHandle = NULL;
 TaskHandle_t imuSensorHandle = NULL;
@@ -42,7 +38,13 @@ void webServerTask(void *parameter){
         joystickY = commandToRobot.y;
         phoneHeading = commandToRobot.heading;
 
-        vTaskDelay(pdMS_TO_TICKS(10));
+        // When the robot is at 0 health, then set the joystick values to zero, so that the robot stops moving
+        if (WebServer::getHealth() == 0){
+            joystickX = 0;
+            joystickY = 0;
+        }
+
+        vTaskDelay(pdMS_TO_TICKS(10)); // Needs the 10msec delay so that the idle task can run
     }
 }
 
@@ -50,12 +52,13 @@ void webServerTask(void *parameter){
 void imuSensor(void *parameter){
     for(;;){
         imuHeading = imuHeading;
-        vTaskDelay(pdMS_TO_TICKS(10));
+        vTaskDelay(pdMS_TO_TICKS(10)); // Needs the 10msec delay so that the idle task can run
     }
 }
 
 void motorCalc(void *parameter){
     for(;;){
+
         // 2. Calculate motor percentages (USING MOVEMENT.CPP)
         motorPercentages = calcMotorPercentages(joystickX, joystickY, phoneHeading, imuHeading);
         
@@ -69,7 +72,7 @@ void motorCalc(void *parameter){
             robot1.getRobotMotorPercentage(2)
             );
 
-        vTaskDelay(pdMS_TO_TICKS(10));
+        vTaskDelay(pdMS_TO_TICKS(10)); // Needs the 10msec delay so that the idle task can run
     }
 }
 
