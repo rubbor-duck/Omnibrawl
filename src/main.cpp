@@ -9,6 +9,7 @@
 #include "movement.hpp"
 #include "pins.hpp"
 #include "motor_controller.hpp"
+#include "imu.hpp"
 
 TaskHandle_t WebServerHandle = NULL;
 TaskHandle_t imuSensorHandle = NULL;
@@ -17,6 +18,7 @@ TaskHandle_t motorCalcHandle = NULL;
 Robot robot1;
 
 MotorController motorController;
+
 
 std::array<float, 3> motorPercentages = {0.0, 0.0, 0.0};
 int joystickX = 0;
@@ -38,10 +40,10 @@ void webServerTask(void *parameter){
     }
 }
 
-//TODO: Add more to imuSensor once the IMU gets fully implemented
+
 void imuSensor(void *parameter){
     for(;;){
-        imuHeading = imuHeading;
+        updateIMU();
         vTaskDelay(pdMS_TO_TICKS(10));
     }
 }
@@ -49,7 +51,7 @@ void imuSensor(void *parameter){
 void motorCalc(void *parameter){
     for(;;){
         // 2. Calculate motor percentages (USING MOVEMENT.CPP)
-        motorPercentages = calcMotorPercentages(joystickX, joystickY, phoneHeading, imuHeading);
+        motorPercentages = calcMotorPercentages(joystickX, joystickY, phoneHeading, getIMUHeading());
         
         //3. Store motor percentages in robot instance (USING ROBOT.CPP)
         robot1.setRobotMotorPercentages(motorPercentages[0], motorPercentages[1], motorPercentages[2]);
@@ -102,6 +104,7 @@ void createRTOSTasks(){
 void setup(){
     Serial.begin(115200);
     Pins::initializePins();
+    initializeIMU();
     motorController.begin();
     WebServer::begin();
     initializeTransformations();
