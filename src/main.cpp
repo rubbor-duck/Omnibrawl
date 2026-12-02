@@ -49,7 +49,7 @@ void webServerTask(void *parameter){
 
 void imuSensor(void *parameter){
     for(;;){
-        updateIMU();
+        // updateIMU();
         vTaskDelay(pdMS_TO_TICKS(10));
     }
 }
