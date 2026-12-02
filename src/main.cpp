@@ -49,7 +49,7 @@ void webServerTask(void *parameter){
 
 void imuSensor(void *parameter){
     for(;;){
-        updateIMU();
+        // updateIMU();
         vTaskDelay(pdMS_TO_TICKS(10));
     }
 }
@@ -111,7 +111,7 @@ void createRTOSTasks(){
 void setup(){
     Serial.begin(115200);
     Pins::initializePins();
-    initializeIMU();
+    // initializeIMU();
     motorController.begin();
     WebServer::begin();
     initializeTransformations();
