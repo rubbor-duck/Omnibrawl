@@ -77,7 +77,7 @@ void motorCalc(void *parameter){
 // Made the allocaed stack size 2048 bytes for now
 // Will need to change the size once we figure out each tasks stack usage
 // Made all priorities the same so it will do a round robin
-void createRTOSTasks(){
+void createRTOSTasks(bool imuAvailable){
     xTaskCreate(
         webServerTask,
         "Webserver",
@@ -87,14 +87,16 @@ void createRTOSTasks(){
         &WebServerHandle
     );
 
-    xTaskCreate(
-        imuSensor,
-        "imuSensor",
-        2048,
-        NULL,
-        3,
-        &imuSensorHandle
-    );
+    if (imuAvailable) {
+        xTaskCreate(
+            imuSensor,
+            "imuSensor",
+            2048,
+            NULL,
+            3,
+            &imuSensorHandle
+        );
+    }
 
     xTaskCreate(
         motorCalc,
@@ -111,12 +113,13 @@ void createRTOSTasks(){
 void setup(){
     Serial.begin(115200);
     Pins::initializePins();
-    initializeIMU();
+    const bool imuAvailable = initializeIMU();
+    WebServer::setIMUAvailable(imuAvailable);
     motorController.begin();
     WebServer::begin();
     initializeTransformations();
 
-    createRTOSTasks();
+    createRTOSTasks(imuAvailable);
 }
 
 void loop(){

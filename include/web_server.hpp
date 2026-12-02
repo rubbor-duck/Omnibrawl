@@ -12,6 +12,7 @@ namespace WebServer {
     void begin();                // Start the Wi-Fi AP and HTTP server.
     void update();               // Check connections and command timeout.
     ControlCommand getCommand(); // Atomically read the latest controller command.
+    void setIMUAvailable(bool available);
     int getHealth();
     void setHealth(int newHealth);
     void applyDamage(int damage);

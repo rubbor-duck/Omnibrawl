@@ -100,6 +100,12 @@
       font-size: 0.9rem;
     }
 
+    #imu-status {
+      min-height: 1.2rem;
+      color: #f87171;
+      font-weight: bold;
+    }
+
     #secondary-controls {
       display: flex;
       justify-content: center;
@@ -318,6 +324,7 @@
 </head>
 <body>
   <h1>Omnibrawl Controller</h1>
+  <p id="imu-status" role="alert"></p>
   <div id="health-panel">
     <label for="health-bar">
       Health: <span id="health-value">--</span> / 100
@@ -362,6 +369,7 @@
     const values = document.getElementById("values");
     const tiltButton = document.getElementById("tilt-button");
     const sensorStatus = document.getElementById("sensor-status");
+    const imuStatus = document.getElementById("imu-status");
     const compass = document.getElementById("compass");
     const northNeedle = document.getElementById("north-needle");
     const headingReadout = document.getElementById("heading-readout");
@@ -801,6 +809,30 @@
   let resettingHealth = false;
   let healthRevision = 0;
 
+  async function refreshIMUStatus() {
+    try {
+      const response = await fetch("/imu/status", {
+        cache: "no-store"
+      });
+
+      if (!response.ok) {
+        throw new Error("IMU status request failed");
+      }
+
+      const status = (await response.text()).trim();
+      if (status === "unavailable") {
+        imuStatus.textContent =
+          "IMU failed to initialize; continuing without IMU.";
+      } else if (status === "ready") {
+        imuStatus.textContent = "";
+      } else {
+        throw new Error("Invalid IMU status");
+      }
+    } catch (error) {
+      imuStatus.textContent = "IMU status unavailable.";
+    }
+  }
+
   function renderHealth(health) {
     healthBar.value = health;
     healthValue.textContent = health;
@@ -872,6 +904,7 @@
     }
   });
 
+  refreshIMUStatus();
   refreshHealth();
   </script>
 </body>

@@ -9,6 +9,10 @@
 
 // IMU object
 static BNO08x imu;
+static bool imuInitialized = false;
+
+static constexpr unsigned long IMU_INIT_TIMEOUT_MS = 5000;
+static constexpr unsigned long IMU_RETRY_DELAY_MS = 250;
 
 // Latest heading (0-360 degrees)
 static float imuHeading = 0.0f;
@@ -19,26 +23,29 @@ bool initializeIMU() {
 
     // Initialize I2C
     Wire.begin(Pins::IMU_SDA, Pins::IMU_SCL);
+    imuInitialized = false;
 
-    // Connect to the IMU
-    if (!imu.begin(0x4A, Wire)) {
-        Serial.println("IMU initialization failed!");
-        return false;
+    const unsigned long startTime = millis();
+    while (millis() - startTime < IMU_INIT_TIMEOUT_MS) {
+        if (imu.begin(0x4A, Wire) && imu.enableRotationVector(10)) {
+            imuInitialized = true;
+            Serial.println("IMU initialized successfully!");
+            return true;
+        }
+
+        delay(IMU_RETRY_DELAY_MS);
     }
 
-    // Enable magnetic-north-referenced orientation at 100 Hz
-    if (!imu.enableRotationVector(10)) {
-        Serial.println("Failed to enable IMU rotation vector!");
-        return false;
-    }
-
-    Serial.println("IMU initialized successfully!");
-    return true;
+    Serial.println("IMU initialization timed out; continuing without IMU.");
+    return false;
 }
 
 
 // Update the heading from the IMU
 void updateIMU() {
+    if (!imuInitialized) {
+        return;
+    }
 
     // Re-enable reports after an unexpected reset
     if (imu.wasReset()) {

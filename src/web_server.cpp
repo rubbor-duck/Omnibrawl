@@ -31,6 +31,7 @@ volatile unsigned long lastJoystickUpdate = 0;
 
 portMUX_TYPE healthMutex = portMUX_INITIALIZER_UNLOCKED;
 int robotHealth = 100;
+bool imuAvailable = false;
 
 } // namespace
 
@@ -49,6 +50,10 @@ void setHealth(int newHealth) {
   portENTER_CRITICAL(&healthMutex);
   robotHealth = limitedHealth;
   portEXIT_CRITICAL(&healthMutex);
+}
+
+void setIMUAvailable(bool available) {
+  imuAvailable = available;
 }
 
 void applyDamage(int damage) {
@@ -81,6 +86,13 @@ void begin() {
 
     AsyncWebServerResponse *response =
         request->beginResponse(200, "text/html", INDEX_HTML);
+    response->addHeader("Cache-Control", "no-store");
+    request->send(response);
+  });
+
+  server.on("/imu/status", HTTP_GET, [](AsyncWebServerRequest *request) {
+    AsyncWebServerResponse *response = request->beginResponse(
+        200, "text/plain", String(imuAvailable ? "ready" : "unavailable"));
     response->addHeader("Cache-Control", "no-store");
     request->send(response);
   });
