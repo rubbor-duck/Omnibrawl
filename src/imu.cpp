@@ -1,4 +1,3 @@
-
 #include <Arduino.h>
 #include <Wire.h>
 #include <SparkFun_BNO08x_Arduino_Library.h>
@@ -16,7 +15,7 @@ static constexpr unsigned long IMU_RETRY_DELAY_MS = 250;
 
 // Latest heading (0-360 degrees)
 static float imuHeading = 0.0f;
-
+static float imuHeadingPrev = 0.0f;
 
 // Initialize the IMU
 bool initializeIMU() {
@@ -75,6 +74,14 @@ void updateIMU() {
 
         // Store heading
         imuHeading = heading;
+        
+        // Rounds the imuHeading and imuHeadingPrev to the nearest degree, then prints the imu heading
+        if (static_cast<int>(roundf(imuHeading)) != static_cast<int>(roundf(imuHeadingPrev)))
+        {
+            imuHeadingPrev = imuHeading;
+            Serial.printf("IMU Heading: %f\n", imuHeading);
+        }
+        
     }
 }
 
