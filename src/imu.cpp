@@ -116,6 +116,10 @@ bool initializeIMU() {
     const unsigned long startTime = millis();
     while (millis() - startTime < IMU_INIT_TIMEOUT_MS) {
         if (imu.begin(0x4A, Wire)) {
+            // The SparkFun library's sensor callback needs its event buffer
+            // initialized before configuration can service incoming packets.
+            // This call is safe even when no event is available.
+            imu.getSensorEvent();
             imuReportsConfigured = configureIMUReports(false);
             if (imuReportsConfigured) {
                 imuInitialized = true;
@@ -141,6 +145,9 @@ void updateIMU() {
 
     if (imu.wasReset()) {
         Serial.println("IMU reset detected; restoring calibration and reports.");
+        // A reset can leave a packet waiting while the reports are restored.
+        // Prime the library's event buffer before configuration services it.
+        imu.getSensorEvent();
         imuReportsConfigured = false;
         lastConfigurationAttemptMs = 0;
         magnetometerAvailable = false;

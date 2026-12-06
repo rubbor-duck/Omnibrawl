@@ -113,13 +113,13 @@ void createRTOSTasks(bool imuAvailable){
 void setup(){
     Serial.begin(115200);
     Pins::initializePins();
-    const bool imuAvailable = initializeIMU();
-    WebServer::setIMUAvailable(imuAvailable);
+    //const bool imuAvailable = initializeIMU();
+    //WebServer::setIMUAvailable(imuAvailable);
     motorController.begin();
     WebServer::begin();
     initializeTransformations();
 
-    createRTOSTasks(imuAvailable);
+    //createRTOSTasks(imuAvailable);
 }
 
 void loop(){
