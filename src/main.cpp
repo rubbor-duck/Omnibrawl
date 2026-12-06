@@ -119,7 +119,7 @@ void setup(){
     WebServer::begin();
     initializeTransformations();
 
-    createRTOSTasks(false);
+    //createRTOSTasks(imuAvailable);
 }
 
 void loop(){
