@@ -11,7 +11,7 @@ extern const char INDEX_HTML[]
     asm("_binary_src_web_server_html_start");
 
 namespace {
-constexpr char AP_SSID[] = "ESP32-Robot";
+constexpr char AP_SSID[] = "Omni-Brawler 1";
 constexpr char AP_PASSWORD[] = "123456789";
 constexpr unsigned long COMMAND_TIMEOUT_MS = 500;
 
