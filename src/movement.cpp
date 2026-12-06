@@ -27,7 +27,7 @@ std::array<float, 3> calcMotorPercentages(int x, int y, int phoneHeading, int im
     double theta_deg = std::atan2(y, x) * (180.0 / M_PI);
 
     //1.3 Adjust the angle relative to the phone heading
-    theta_deg = theta_deg + phoneHeading - imuHeading;
+    theta_deg = theta_deg - phoneHeading + imuHeading;
 
     //PHASE 2: Convert back to Cartesian coordinates relative to the phone heading
     double rotatedX = r * std::cos(theta_deg * (M_PI / 180.0));
