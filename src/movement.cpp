@@ -10,8 +10,8 @@ namespace {
 }
 
 void initializeTransformations() {
-    // Same 3-wheel transformation matrix as the original.
-    wheelMatrix = {1, 0, -0.5, 0.866, -0.5, -0.866};
+    // Matrix rows correspond to M0 (top), M1 (bottom-right), and M2 (bottom-left).
+    wheelMatrix = {1, 0, -0.5, -0.866, -0.5, 0.866};
     inputVector.Fill(0);
 }
 
