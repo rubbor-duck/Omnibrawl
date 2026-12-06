@@ -16,6 +16,11 @@ static constexpr unsigned long IMU_RETRY_DELAY_MS = 250;
 // Latest heading (0-360 degrees)
 static float imuHeading = 0.0f;
 static float imuHeadingPrev = 0.0f;
+static uint8_t imuMagAccuracy = 0;
+static uint8_t imuMagAccuracyPrev = 0;
+static bool imuMagAccuracyAvailable = false;
+static bool imuMagAccuracyLogged = false;
+static bool imuReadingLogged = false;
 
 // Initialize the IMU
 bool initializeIMU() {
@@ -26,7 +31,8 @@ bool initializeIMU() {
 
     const unsigned long startTime = millis();
     while (millis() - startTime < IMU_INIT_TIMEOUT_MS) {
-        if (imu.begin(0x4A, Wire) && imu.enableRotationVector(10)) {
+        if (imu.begin(0x4A, Wire) && imu.enableRotationVector(10) &&
+            imu.enableMagnetometer(10)) {
             imuInitialized = true;
             Serial.println("IMU initialized successfully!");
             return true;
@@ -49,13 +55,23 @@ void updateIMU() {
     // Re-enable reports after an unexpected reset
     if (imu.wasReset()) {
         imu.enableRotationVector(10);
+        imu.enableMagnetometer(10);
+        imuMagAccuracyAvailable = false;
+        imuMagAccuracyLogged = false;
+        imuReadingLogged = false;
     }
 
     // Read new sensor data
     while (imu.getSensorEvent()) {
+        const uint8_t eventId = imu.getSensorEventID();
 
-        // Only process rotation vector reports
-        if (imu.getSensorEventID() != SH2_ROTATION_VECTOR) {
+        if (eventId == SH2_MAGNETIC_FIELD_CALIBRATED) {
+            imuMagAccuracy = imu.getMagAccuracy();
+            imuMagAccuracyAvailable = true;
+            continue;
+        }
+
+        if (eventId != SH2_ROTATION_VECTOR) {
             continue;
         }
 
@@ -75,11 +91,28 @@ void updateIMU() {
         // Store heading
         imuHeading = heading;
         
-        // Rounds the imuHeading and imuHeadingPrev to the nearest degree, then prints the imu heading
-        if (static_cast<int>(roundf(imuHeading)) != static_cast<int>(roundf(imuHeadingPrev)))
-        {
+        const bool headingChanged =
+            !imuReadingLogged ||
+            static_cast<int>(roundf(imuHeading)) !=
+                static_cast<int>(roundf(imuHeadingPrev));
+        const bool accuracyChanged =
+            imuMagAccuracyAvailable &&
+            (!imuMagAccuracyLogged || imuMagAccuracy != imuMagAccuracyPrev);
+
+        if (headingChanged || accuracyChanged) {
             imuHeadingPrev = imuHeading;
-            Serial.printf("IMU Heading: %f\n", imuHeading);
+            imuReadingLogged = true;
+
+            if (imuMagAccuracyAvailable) {
+                imuMagAccuracyPrev = imuMagAccuracy;
+                imuMagAccuracyLogged = true;
+                Serial.printf("IMU Heading: %f, Mag accuracy: %u\n",
+                              imuHeading,
+                              static_cast<unsigned int>(imuMagAccuracy));
+            } else {
+                Serial.printf("IMU Heading: %f, Mag accuracy: unavailable\n",
+                              imuHeading);
+            }
         }
         
     }
