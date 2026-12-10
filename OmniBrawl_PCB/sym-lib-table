@@ -1,0 +1,6 @@
+(sym_lib_table
+	(version 7)
+	(lib (name "ESP32_DEVKITV1") (type "KiCad") (uri "${KIPRJMOD}/ESP32-DEVKITV1-FOOTPRINT-AND-SYMBOL-FOR-KICAD-main/ESP32DEVKITV1 SYMBOL/ESP32_DEVKITV1.kicad_sym") (options "") (descr ""))
+	(lib (name "TMC2209_SILENTSTEPSTICK") (type "KiCad") (uri "${KIPRJMOD}/TMC2209_Footprint_and_symbol/TMC2209_SILENTSTEPSTICK.kicad_sym") (options "") (descr ""))
+	(lib (name "BNO080") (type "KiCad") (uri "${KIPRJMOD}/BNO08X_IMU_Chip/BNO080.kicad_sym") (options "") (descr ""))
+)

@@ -1,0 +1,26 @@
+Drill report for OmniBrawl_PCB.kicad_pcb
+Created on 2026-11-09T10:22:22
+
+Copper Layer Stackup:
+    =============================================================
+    L1 :  F.Cu                      front
+    L2 :  B.Cu                      back
+
+
+Drill file 'OmniBrawl_PCB-PTH-drl.gbr' contains
+    plated through holes:
+    =============================================================
+    T1  0.300mm  0.0118"  (1 hole)
+    T2  0.500mm  0.0197"  (25 holes))
+    T3  0.950mm  0.0374"  (12 holes))
+    T4  1.000mm  0.0394"  (94 holes))
+
+    Total plated holes count 132
+
+
+Drill file 'OmniBrawl_PCB-NPTH-drl.gbr' contains
+    unplated through holes:
+    =============================================================
+    T1  3.200mm  0.1260"  (4 holes))
+
+    Total unplated holes count 4

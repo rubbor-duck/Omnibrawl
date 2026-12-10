@@ -1,0 +1,7 @@
+(fp_lib_table
+	(version 7)
+	(lib (name "Library") (type "KiCad") (uri "${KIPRJMOD}/TMC2209_Footprint_and_symbol/Library.pretty") (options "") (descr ""))
+	(lib (name "BNO08X_IMU_Chip") (type "KiCad") (uri "${KIPRJMOD}/BNO08X_IMU_Chip") (options "") (descr ""))
+	(lib (name "BNO08X_IMU_Chip") (type "KiCad") (uri "${KIPRJMOD}/BNO08X_IMU_Chip.pretty") (options "") (descr ""))
+	(lib (name "BNO08X") (type "KiCad") (uri "${KIPRJMOD}/BNO08X_IMU_Chip/BNO08X.pretty") (options "") (descr ""))
+)

@@ -1,0 +1,6 @@
+"Reference","Qty","Value","DNP","Exclude from BOM","Exclude from Board","Footprint","Datasheet"
+"5V_Regulator1,12V_BAT1,UART1","3","Conn_01x02_Pin","","","","Connector_PinHeader_1.00mm:PinHeader_1x02_P1.00mm_Vertical",""
+"C1,C2,C3","3","100uF","","","","Capacitor_SMD:C_0402_1005Metric_Pad0.74x0.62mm_HandSolder",""
+"J1,J2,J3","3","Conn_01x04","","","","Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical",""
+"J4","1","Conn_01x01_Pin","","","","Connector_PinHeader_1.00mm:PinHeader_1x01_P1.00mm_Vertical",""
+"MS1_M1,MS1_M2,MS1_M3,MS2_M1,MS2_M2,MS2_M3","6","Conn_01x03","","","","Connector_PinHeader_1.00mm:PinHeader_1x03_P1.00mm_Vertical",""
